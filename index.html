@@ -1,0 +1,2315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu Profe 20 Lab · Adición y sustracción de fracciones</title>
+<!-- Tipografía matemática KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg-deep: #120629;
+    --bg-mid: #1e0b44;
+    --cyan: #00f5ff;
+    --magenta: #ff2a9d;
+    --gold: #ffd000;
+    --lime: #39ff14;
+    --orange: #ff6b00;
+    --glass: rgba(24, 11, 56, 0.78);
+    --glass-light: rgba(255, 255, 255, 0.08);
+    --border-glow: rgba(0, 245, 255, 0.42);
+    font: 15px/1.45 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: #f8f6ff;
+    background: var(--bg-deep);
+    overflow-x: hidden;
+  }
+
+  /* Lienzos fijos: fondo galáctico y confeti */
+  #bg-canvas, #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #bg-canvas { z-index: 0; }
+  #confetti-canvas { z-index: 999; }
+
+  /* Cabina principal */
+  .cockpit {
+    position: relative;
+    z-index: 2;
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: clamp(8px, 1.4vw, 18px);
+    display: grid;
+    gap: 10px;
+  }
+
+  /* Barra superior */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid var(--border-glow);
+    border-radius: 16px;
+    padding: 8px 14px;
+    box-shadow: 0 0 24px rgba(0, 245, 255, 0.14);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #120629;
+    background: linear-gradient(135deg, var(--cyan), #7c3aed);
+    box-shadow: 0 0 16px rgba(0, 245, 255, 0.6);
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: clamp(1.02rem, 1.8vw, 1.38rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .brand-text h1 span {
+    background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .brand-text small {
+    color: #c8b8ff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Estrellas de progreso */
+  .stars-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stars {
+    display: flex;
+    gap: 4px;
+  }
+
+  .star {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-size: 0.86rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #7c6ca6;
+    transition: transform 0.25s cubic-bezier(.2, 1.4, .4, 1), background 0.25s;
+  }
+
+  .star.on {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    border-color: #fff3b0;
+    color: #1b0736;
+    box-shadow: 0 0 12px rgba(255, 208, 0, 0.75);
+    transform: scale(1.08);
+  }
+
+  .score-pill {
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: var(--gold);
+    background: rgba(255, 208, 0, 0.12);
+    border: 1px solid rgba(255, 208, 0, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .top-btns {
+    display: flex;
+    gap: 7px;
+  }
+
+  button, input { font: inherit; }
+
+  button {
+    cursor: pointer;
+    min-height: 40px;
+    border: 0;
+    border-radius: 11px;
+    font-weight: 800;
+    padding: 6px 12px;
+    transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+
+  button:hover:not(:disabled) { transform: translateY(-2px); }
+  button:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+  .btn-ghost {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    font-size: 0.84rem;
+  }
+  .btn-ghost:hover {
+    background: rgba(0, 245, 255, 0.18);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 245, 255, 0.35);
+  }
+
+  /* Navegación de bloques + 5 ejercicios */
+  .nav-deck {
+    display: grid;
+    gap: 8px;
+  }
+
+  .blocks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .blocks button {
+    text-align: left;
+    padding: 9px 14px;
+    color: #e9dfff;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(167, 139, 250, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .blocks button small {
+    display: block;
+    font-size: 0.72rem;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .blocks button[data-block="0"][aria-pressed="true"] {
+    color: #0d0420;
+    background: linear-gradient(135deg, var(--cyan), #60efff);
+    border-color: #c2fbff;
+    box-shadow: 0 0 20px rgba(0, 245, 255, 0.55);
+  }
+
+  .blocks button[data-block="1"][aria-pressed="true"] {
+    color: #160426;
+    background: linear-gradient(135deg, var(--magenta), #ff8ad4);
+    border-color: #ffd1ef;
+    box-shadow: 0 0 20px rgba(255, 42, 157, 0.55);
+  }
+
+  .exercises {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .exercises button {
+    background: rgba(30, 14, 68, 0.82);
+    color: #f0e8ff;
+    border: 1.5px solid rgba(180, 148, 255, 0.32);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    font-size: 0.86rem;
+    text-align: left;
+  }
+
+  .exercises button[aria-current="true"] {
+    background: #ffffff;
+    color: #1c0838;
+    border-color: #ffffff;
+    box-shadow: 0 0 18px rgba(255, 42, 157, 0.65);
+  }
+
+  .exercises .ex-num {
+    min-width: 23px;
+    height: 23px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: rgba(124, 58, 237, 0.32);
+    color: #fff;
+    font-size: 0.8rem;
+  }
+  .exercises [aria-current="true"] .ex-num {
+    background: #6d28d9;
+    color: #fff;
+  }
+
+  .exercises .ex-check {
+    margin-left: auto;
+    color: var(--lime);
+    font-weight: 900;
+    text-shadow: 0 0 8px rgba(57, 255, 20, 0.8);
+  }
+  .exercises [aria-current="true"] .ex-check {
+    color: #15803d;
+    text-shadow: none;
+  }
+
+  /* Escenario principal unificado */
+  .stage {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 2px solid rgba(255, 130, 215, 0.55);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 34px rgba(255, 42, 157, 0.24), inset 0 0 24px rgba(0, 245, 255, 0.06);
+  }
+
+  .problem-banner {
+    padding: 14px 20px;
+    background: linear-gradient(90deg, rgba(22, 8, 52, 0.96), rgba(45, 14, 82, 0.92));
+    border-bottom: 2px solid rgba(0, 245, 255, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .problem-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .problem-top h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(255, 208, 0, 0.4);
+  }
+
+  .badge-method {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(0, 245, 255, 0.14);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+  }
+
+  .badge-method.equiv {
+    background: rgba(255, 42, 157, 0.18);
+    border-color: var(--magenta);
+    color: #ffc2e4;
+  }
+
+  .problem-text {
+    margin: 0;
+    font-size: clamp(1.04rem, 1.38vw, 1.22rem);
+    line-height: 1.75;
+    color: #ffffff;
+  }
+
+  /* Alta visibilidad para fracciones (KaTeX + fallback CSS) */
+  .katex {
+    font-size: 1.34em;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .katex .frac-line {
+    border-bottom-width: 0.085em !important;
+    border-color: currentColor;
+  }
+
+  .frac-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 10px;
+    margin: 0 3px;
+    border-radius: 10px;
+    background: rgba(0, 245, 255, 0.15);
+    border: 1.5px solid rgba(0, 245, 255, 0.75);
+    box-shadow: 0 0 12px rgba(0, 245, 255, 0.28);
+    vertical-align: middle;
+  }
+  .frac-pill .katex {
+    color: #b8fdff;
+    font-size: 1.38em;
+  }
+
+  /* Fallback elegante si KaTeX no carga */
+  .fb-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1.05;
+    font-weight: 900;
+    margin: 0 2px;
+  }
+  .fb-frac .fb-num {
+    padding: 0 4px 2px;
+    border-bottom: 2px solid currentColor;
+  }
+  .fb-frac .fb-den {
+    padding: 2px 4px 0;
+  }
+
+  /* División 2 columnas: mayor espacio para el escenario gráfico */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.22fr);
+  }
+
+  .col-left {
+    padding: 14px 16px;
+    border-right: 1.5px solid rgba(0, 245, 255, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .col-right {
+    padding: 16px 18px;
+    background: rgba(12, 5, 32, 0.52);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .col-title {
+    margin: 0;
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Pasos en columna izquierda */
+  .steps {
+    display: grid;
+    gap: 9px;
+    max-height: 490px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .steps::-webkit-scrollbar { width: 6px; }
+  .steps::-webkit-scrollbar-thumb { background: rgba(0, 245, 255, 0.35); border-radius: 99px; }
+
+  .step-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(167, 139, 250, 0.32);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    animation: popIn 0.26s ease both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-card.current {
+    background: rgba(124, 58, 237, 0.24);
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.24);
+  }
+
+  .step-card.final {
+    background: rgba(57, 255, 20, 0.14);
+    border-color: var(--lime);
+    box-shadow: 0 0 18px rgba(57, 255, 20, 0.24);
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 0.86rem;
+    background: linear-gradient(135deg, var(--magenta), #7c3aed);
+    color: #fff;
+  }
+
+  .step-card.final .step-num {
+    background: linear-gradient(135deg, var(--lime), #16a34a);
+    color: #0b2405;
+  }
+
+  .step-body strong {
+    display: block;
+    font-size: 0.94rem;
+    color: #fff;
+  }
+
+  .step-body p {
+    margin: 2px 0 7px;
+    font-size: 0.85rem;
+    color: #dfd4ff;
+  }
+
+  .math-box {
+    background: rgba(9, 3, 24, 0.82);
+    border: 1.5px solid rgba(0, 245, 255, 0.28);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    overflow-x: auto;
+  }
+  .math-box .katex {
+    font-size: 1.38em;
+    color: #f4feff;
+  }
+
+  /* Tabla de Fracciones Equivalentes */
+  .equiv-table {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+  }
+
+  .equiv-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 7px 9px;
+    border-radius: 10px;
+  }
+
+  .equiv-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--gold);
+    min-width: 82px;
+  }
+
+  .eq-chip {
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .eq-chip.match {
+    background: rgba(57, 255, 20, 0.24);
+    border: 2px solid var(--lime);
+    color: #eaffdc;
+    box-shadow: 0 0 14px rgba(57, 255, 20, 0.55);
+    transform: scale(1.05);
+  }
+
+  .eq-op {
+    font-size: 0.78rem;
+    color: var(--cyan);
+    font-weight: 900;
+  }
+
+  /* Explorador de cortes interactivo */
+  .explorer-box {
+    background: linear-gradient(135deg, rgba(0, 245, 255, 0.14), rgba(255, 42, 157, 0.15));
+    border: 1.5px solid var(--cyan);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .explorer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.86rem;
+  }
+
+  .explorer-status {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.42);
+    color: var(--gold);
+    border: 1px solid rgba(255, 208, 0, 0.45);
+  }
+
+  .explorer-status.ok {
+    background: var(--lime);
+    color: #0b2405;
+    border-color: #d9ffcf;
+    box-shadow: 0 0 12px rgba(57, 255, 20, 0.65);
+  }
+
+  .explorer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(15, 6, 36, 0.72);
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .explorer-row .katex { font-size: 1.28em; }
+
+  .cut-group {
+    display: flex;
+    gap: 5px;
+  }
+
+  .cut-btn {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.84rem;
+    background: rgba(255, 255, 255, 0.11);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .cut-btn.active {
+    background: var(--magenta);
+    border-color: #ffd1ef;
+    box-shadow: 0 0 12px rgba(255, 42, 157, 0.7);
+  }
+
+  /* Controles de pasos */
+  .controls {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: auto;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, var(--magenta), #7c3aed);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(255, 42, 157, 0.4);
+  }
+
+  .btn-sec {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .btn-hint {
+    background: rgba(255, 208, 0, 0.16);
+    color: var(--gold);
+    border: 1px solid rgba(255, 208, 0, 0.5);
+  }
+
+  /* Escenario gráfico 3D amplio y sin recortes */
+  .visual-stage {
+    background:
+      radial-gradient(circle at 50% 30%, rgba(92, 38, 178, 0.58), rgba(11, 5, 28, 0.96)),
+      linear-gradient(180deg, rgba(0, 245, 255, 0.06), rgba(255, 42, 157, 0.06));
+    border: 2px solid rgba(0, 245, 255, 0.48);
+    border-radius: 18px;
+    padding: 16px;
+    min-height: 390px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: inset 0 0 32px rgba(0, 245, 255, 0.12), 0 10px 28px rgba(0, 0, 0, 0.42);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+
+  .visual-stage:hover {
+    border-color: rgba(0, 245, 255, 0.85);
+    box-shadow: inset 0 0 38px rgba(0, 245, 255, 0.18), 0 12px 32px rgba(0, 245, 255, 0.16);
+  }
+
+  .visual-stage.pulse {
+    transform: scale(0.992);
+    border-color: var(--gold);
+  }
+
+  .visual-stage svg {
+    width: 100%;
+    height: auto;
+    max-height: 430px;
+    display: block;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.52));
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #efe9ff;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+  }
+
+  .tip-bar {
+    background: rgba(0, 245, 255, 0.11);
+    border-left: 3.5px solid var(--cyan);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    color: #e4fdff;
+  }
+
+  /* Caja de respuesta */
+  .answer-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 208, 0, 0.45);
+    border-radius: 14px;
+    padding: 11px 13px;
+  }
+
+  .answer-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .answer-form input {
+    flex: 1;
+    min-width: 150px;
+    min-height: 42px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(0, 245, 255, 0.5);
+    background: rgba(12, 4, 30, 0.88);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  .btn-check {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: #1a0630;
+    box-shadow: 0 4px 14px rgba(255, 208, 0, 0.35);
+  }
+
+  .feedback {
+    margin: 8px 0 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    min-height: 1.3em;
+    color: #e4dbff;
+  }
+  .feedback.ok { color: var(--lime); }
+  .feedback.warn { color: #ffb470; }
+
+  /* Animaciones SVG */
+  .svg-pop { animation: svgPop 0.42s cubic-bezier(.2, 1.3, .4, 1) both; transform-box: fill-box; transform-origin: center; }
+  @keyframes svgPop { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+  .laser-line { stroke-dasharray: 6 4; animation: laserGlow 1.1s linear infinite; }
+  @keyframes laserGlow { to { stroke-dashoffset: -20; } }
+  .wave-anim { animation: waveMove 2.4s ease-in-out infinite alternate; }
+  @keyframes waveMove { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+
+  /* =========================================================
+     PORTADA DE ACCESO INTERACTIVA
+     ========================================================= */
+  .cover-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: clamp(14px, 3vw, 32px);
+    background: radial-gradient(circle at 50% 25%, rgba(62, 19, 130, 0.86), rgba(11, 4, 28, 0.96));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    overflow-y: auto;
+    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
+  }
+
+  .cover-screen.hidden {
+    opacity: 0;
+    transform: scale(1.04);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .cover-card {
+    width: 100%;
+    max-width: 880px;
+    background: rgba(22, 10, 52, 0.82);
+    border: 2px solid rgba(0, 245, 255, 0.55);
+    border-radius: 26px;
+    padding: clamp(22px, 4vw, 44px);
+    text-align: center;
+    box-shadow: 0 0 55px rgba(0, 245, 255, 0.22), 0 0 90px rgba(255, 42, 157, 0.16), inset 0 0 32px rgba(255, 255, 255, 0.05);
+    display: grid;
+    gap: 20px;
+    animation: popIn 0.45s cubic-bezier(.2, 1.2, .4, 1) both;
+  }
+
+  .cover-top-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto;
+    padding: 7px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(0, 245, 255, 0.16), rgba(124, 58, 237, 0.26));
+    border: 1.5px solid var(--cyan);
+    color: var(--cyan);
+    font-weight: 900;
+    font-size: clamp(0.88rem, 1.5vw, 1.05rem);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+  }
+
+  .cover-title {
+    margin: 0;
+    font-size: clamp(1.9rem, 4.4vw, 3.3rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+  }
+
+  .cover-title span {
+    background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .cover-subtitle {
+    margin: 0 auto;
+    max-width: 680px;
+    font-size: clamp(1.06rem, 2.1vw, 1.42rem);
+    font-weight: 800;
+    line-height: 1.38;
+    color: #efe8ff;
+  }
+
+  .cover-subtitle strong {
+    color: var(--gold);
+  }
+
+  .cover-visual-pills {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 4px 0;
+  }
+
+  .cover-math-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 14px;
+    background: rgba(10, 4, 28, 0.85);
+    border: 1.5px solid rgba(167, 139, 250, 0.45);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .cover-math-chip.cyan { border-color: rgba(0, 245, 255, 0.65); }
+  .cover-math-chip.pink { border-color: rgba(255, 42, 157, 0.65); }
+
+  .cover-blocks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .cover-block-btn {
+    padding: 15px 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .cover-block-btn.b1:hover {
+    background: rgba(0, 245, 255, 0.16);
+    border-color: var(--cyan);
+    box-shadow: 0 0 22px rgba(0, 245, 255, 0.35);
+  }
+
+  .cover-block-btn.b2:hover {
+    background: rgba(255, 42, 157, 0.18);
+    border-color: var(--magenta);
+    box-shadow: 0 0 22px rgba(255, 42, 157, 0.35);
+  }
+
+  .cover-block-btn small {
+    display: block;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #c8b8ff;
+    margin-bottom: 3px;
+  }
+
+  .cover-block-btn strong {
+    display: block;
+    font-size: 1.02rem;
+    color: #ffffff;
+  }
+
+  .cover-block-btn p {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #d9ceff;
+  }
+
+  .cover-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .btn-enter-lab {
+    min-height: 54px;
+    padding: 12px 34px;
+    border-radius: 16px;
+    font-size: 1.12rem;
+    letter-spacing: 0.01em;
+    color: #140529;
+    background: linear-gradient(135deg, var(--cyan), var(--gold));
+    box-shadow: 0 8px 28px rgba(0, 245, 255, 0.42), 0 0 22px rgba(255, 208, 0, 0.3);
+  }
+
+  .btn-enter-lab:hover {
+    box-shadow: 0 10px 34px rgba(0, 245, 255, 0.62), 0 0 28px rgba(255, 208, 0, 0.45);
+  }
+
+  .cover-progress {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #c8b8ff;
+  }
+
+  @media (max-width: 980px) {
+    .split { grid-template-columns: 1fr; }
+    .col-left { border-right: 0; border-bottom: 1.5px solid rgba(0, 245, 255, 0.25); }
+    .steps { max-height: none; }
+    .visual-stage { min-height: 320px; }
+    .exercises button span.ex-title { display: none; }
+    .exercises button { justify-content: center; }
+  }
+  @media (max-width: 680px) {
+    .cover-blocks { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .blocks { grid-template-columns: 1fr; }
+    .visual-stage { min-height: 270px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<!-- Portada de acceso -->
+<section id="cover-screen" class="cover-screen" aria-label="Portada de acceso">
+  <div class="cover-card">
+    <div class="cover-top-badge">🚀 Laboratorio Interactivo 3D</div>
+
+    <h1 class="cover-title"><span>Tu Profe 20 Lab</span></h1>
+    <p class="cover-subtitle">
+      <strong>Fracciones:</strong> Adición y sustracción de fracciones homogéneas y heterogéneas
+    </p>
+
+    <div class="cover-visual-pills" id="cover-math-preview" aria-hidden="true"></div>
+
+    <div class="cover-blocks">
+      <button type="button" class="cover-block-btn b1" data-enter-block="0">
+        <div>
+          <small>Bloque 1 · 5 ejercicios</small>
+          <strong>⚡ Fracciones Homogéneas</strong>
+          <p>Mismo denominador: suma y resta directa con gráficos 3D.</p>
+        </div>
+        <span style="font-size:1.5rem">→</span>
+      </button>
+      <button type="button" class="cover-block-btn b2" data-enter-block="1">
+        <div>
+          <small>Bloque 2 · 5 ejercicios</small>
+          <strong>✨ Fracciones Heterogéneas</strong>
+          <p>Distinto denominador: fracciones equivalentes y corte láser.</p>
+        </div>
+        <span style="font-size:1.5rem">→</span>
+      </button>
+    </div>
+
+    <div class="cover-actions">
+      <button id="enter-lab-btn" class="btn-enter-lab" type="button">Ingresar al Laboratorio →</button>
+      <span id="cover-progress" class="cover-progress">10 retos interactivos · Progreso: 0/10 ⭐</span>
+    </div>
+  </div>
+</section>
+
+<div class="cockpit">
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">＋</div>
+      <div class="brand-text">
+        <small>Tu Profe 20 Lab</small>
+        <h1>Adición y sustracción <span>de fracciones</span></h1>
+      </div>
+    </div>
+
+    <div class="stars-wrap" aria-label="Progreso">
+      <div class="stars" id="stars"></div>
+      <span class="score-pill" id="score-pill">0/10 ⭐</span>
+    </div>
+
+    <div class="top-btns">
+      <button id="home-btn" class="btn-ghost" type="button" title="Volver a la portada">🏠 Portada</button>
+      <button id="sound-btn" class="btn-ghost" type="button" aria-pressed="true">🔊 Sonido ON</button>
+      <button id="fs-btn" class="btn-ghost" type="button">⛶ Pantalla completa</button>
+    </div>
+  </header>
+
+  <!-- Navegación de bloques y ejercicios -->
+  <section class="nav-deck">
+    <nav class="blocks" aria-label="Bloques">
+      <button data-block="0" aria-pressed="true" type="button">
+        <div><small>Bloque 1 · Mismo denominador</small><strong>Fracciones Homogéneas</strong></div>
+        <span>⚡</span>
+      </button>
+      <button data-block="1" aria-pressed="false" type="button">
+        <div><small>Bloque 2 · Fracciones Equivalentes</small><strong>Fracciones Heterogéneas</strong></div>
+        <span>✨</span>
+      </button>
+    </nav>
+    <nav class="exercises" id="exercises" aria-label="Ejercicios"></nav>
+  </section>
+
+  <!-- Escenario unificado -->
+  <main class="stage">
+    <section class="problem-banner">
+      <div class="problem-top">
+        <h2 id="problem-title"></h2>
+        <span id="badge-method" class="badge-method"></span>
+      </div>
+      <p id="problem-text" class="problem-text"></p>
+    </section>
+
+    <div class="split">
+      <!-- Izquierda: Pasos en LaTeX + Explorador + Controles -->
+      <section class="col-left">
+        <h3 class="col-title"><span>📐 Resolución paso a paso</span><span id="step-counter"></span></h3>
+        <div id="steps" class="steps" aria-live="polite"></div>
+        <div id="explorer-wrap"></div>
+        <div class="controls">
+          <button id="prev-btn" class="btn-sec" type="button">← Anterior</button>
+          <button id="next-btn" class="btn-primary" type="button">Siguiente paso →</button>
+          <button id="reset-btn" class="btn-sec" type="button" title="Reiniciar pasos">↺</button>
+          <button id="hint-btn" class="btn-hint" type="button">💡 Pista</button>
+        </div>
+      </section>
+
+      <!-- Derecha: Gráfico 3D + Leyenda + Respuesta -->
+      <section class="col-right">
+        <h3 class="col-title"><span>🎨 Escenario interactivo 3D</span><span id="visual-tag"></span></h3>
+        <div id="visual-stage" class="visual-stage" title="Toca el gráfico para interactuar"></div>
+        <div id="legend" class="legend"></div>
+        <div id="tip-bar" class="tip-bar"></div>
+        <div class="answer-box">
+          <form id="answer-form" class="answer-form">
+            <input id="answer-input" type="text" placeholder="Tu respuesta (ej. 3/4 o 1 7/8)" autocomplete="off" aria-label="Respuesta en fracción">
+            <button type="submit" class="btn-check">Comprobar ✓</button>
+          </form>
+          <p id="feedback" class="feedback" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+
+/* =========================================================
+   RENDERIZADO LATEX CON KATEX Y FALLBACK HTML LIMPIO
+   ========================================================= */
+function fallbackFracHTML(latexStr) {
+  return latexStr
+    .replace(/\\dfrac\{([^}]+)\}\{([^}]+)\}/g, '<span class="fb-frac"><span class="fb-num">$1</span><span class="fb-den">$2</span></span>')
+    .replace(/\\cdot/g, '×')
+    .replace(/\\div/g, '÷')
+    .replace(/\\text\{([^}]+)\}/g, ' <span>$1</span> ');
+}
+
+function tex(latexStr) {
+  if (window.katex && typeof window.katex.renderToString === 'function') {
+    try {
+      return window.katex.renderToString(latexStr, { throwOnError: false, displayMode: false });
+    } catch {}
+  }
+  return fallbackFracHTML(latexStr);
+}
+
+const fracTex = (n, d) => `\\dfrac{${n}}{${d}}`;
+const fracPill = (n, d) => `<span class="frac-pill">${tex(fracTex(n, d))}</span>`;
+
+/* =========================================================
+   MOTOR DE SONIDO INTERACTIVO (Web Audio API SEGURO)
+   ========================================================= */
+let soundOn = true;
+let audioCtx = null;
+let lastHoverSound = 0;
+
+function getAudio() {
+  if (!soundOn) return null;
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch {
+    return null;
+  }
+}
+
+// Desbloqueo automático del audio en la primera interacción del usuario
+['pointerdown', 'keydown'].forEach(ev => {
+  window.addEventListener(ev, () => { getAudio(); }, { once: true, passive: true });
+});
+
+function tone(freq, dur = 0.12, type = 'sine', vol = 0.14, delay = 0, slideTo = null) {
+  const ctx = getAudio();
+  if (!ctx) return;
+  try {
+    const t = ctx.currentTime + Math.max(0, delay);
+    const safeVol = Math.max(0.002, Math.min(0.25, vol));
+    const safeDur = Math.max(0.03, dur);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(Math.max(40, freq), t);
+    if (slideTo && slideTo > 20) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, t + safeDur);
+    }
+    g.gain.setValueAtTime(0.0008, t);
+    g.gain.exponentialRampToValueAtTime(safeVol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + safeDur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + safeDur + 0.03);
+  } catch {}
+}
+
+const sfx = {
+  hover: () => {
+    const now = performance.now();
+    if (now - lastHoverSound < 85) return;
+    lastHoverSound = now;
+    tone(520, 0.045, 'sine', 0.045, 0, 660);
+  },
+  click: () => {
+    tone(660, 0.075, 'triangle', 0.14, 0, 940);
+    tone(990, 0.055, 'sine', 0.08, 0.03);
+  },
+  prev: () => {
+    tone(580, 0.08, 'triangle', 0.12, 0, 420);
+  },
+  step: () => {
+    tone(440, 0.11, 'triangle', 0.14, 0);
+    tone(587.33, 0.13, 'triangle', 0.14, 0.06);
+    tone(880, 0.14, 'sine', 0.1, 0.12);
+  },
+  reset: () => {
+    tone(520, 0.08, 'sine', 0.12, 0, 340);
+    tone(390, 0.1, 'triangle', 0.11, 0.07, 290);
+  },
+  hint: () => {
+    tone(740, 0.09, 'sine', 0.12, 0);
+    tone(987.77, 0.16, 'triangle', 0.12, 0.07);
+  },
+  pop: () => {
+    tone(480, 0.09, 'sine', 0.14, 0, 860);
+    tone(1046.5, 0.11, 'triangle', 0.08, 0.04);
+  },
+  type: () => {
+    tone(760 + Math.random() * 140, 0.035, 'triangle', 0.06, 0);
+  },
+  laser: () => {
+    tone(1120, 0.11, 'sawtooth', 0.07, 0, 380);
+    tone(780, 0.09, 'sine', 0.1, 0.05);
+  },
+  match: () => {
+    tone(587.33, 0.12, 'triangle', 0.15, 0);
+    tone(880, 0.16, 'triangle', 0.16, 0.08);
+    tone(1174.66, 0.22, 'sine', 0.12, 0.16);
+  },
+  win: () => {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+      tone(f, 0.22, 'triangle', 0.16, i * 0.085)
+    );
+  },
+  wrong: () => {
+    tone(250, 0.15, 'sawtooth', 0.09, 0, 180);
+    tone(190, 0.18, 'sine', 0.12, 0.09, 145);
+  }
+};
+
+/* =========================================================
+   FONDO GALÁCTICO NEÓN ANIMADO + CONFETI (CANVAS)
+   ========================================================= */
+const bgCanvas = $('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const cfCanvas = $('confetti-canvas');
+const cfCtx = cfCanvas.getContext('2d');
+
+let bgParticles = [];
+let confetti = [];
+let cfActive = false;
+
+function resizeCanvases() {
+  bgCanvas.width = cfCanvas.width = window.innerWidth;
+  bgCanvas.height = cfCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvases);
+resizeCanvases();
+
+function initBg() {
+  const symbols = ['+', '−', '=', '×', '÷', '½', '¾'];
+  const palette = ['#00f5ff', '#ff2a9d', '#ffd000', '#39ff14', '#a78bfa'];
+  bgParticles = Array.from({ length: 50 }, (_, i) => ({
+    x: Math.random() * bgCanvas.width,
+    y: Math.random() * bgCanvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: -Math.random() * 0.32 - 0.1,
+    r: Math.random() * 2.2 + 1,
+    sym: i % 4 === 0 ? symbols[i % symbols.length] : null,
+    color: palette[i % palette.length],
+    alpha: Math.random() * 0.42 + 0.14
+  }));
+}
+initBg();
+
+function animateBg() {
+  const w = bgCanvas.width, h = bgCanvas.height;
+  const grad = bgCtx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#0d0424');
+  grad.addColorStop(0.5, '#1b0940');
+  grad.addColorStop(1, '#081b3a');
+  bgCtx.fillStyle = grad;
+  bgCtx.fillRect(0, 0, w, h);
+
+  const glow1 = bgCtx.createRadialGradient(w * 0.15, h * 0.15, 10, w * 0.15, h * 0.15, w * 0.42);
+  glow1.addColorStop(0, 'rgba(255, 42, 157, 0.22)');
+  glow1.addColorStop(1, 'transparent');
+  bgCtx.fillStyle = glow1;
+  bgCtx.fillRect(0, 0, w, h);
+
+  const glow2 = bgCtx.createRadialGradient(w * 0.88, h * 0.18, 10, w * 0.88, h * 0.18, w * 0.4);
+  glow2.addColorStop(0, 'rgba(0, 245, 255, 0.2)');
+  glow2.addColorStop(1, 'transparent');
+  bgCtx.fillStyle = glow2;
+  bgCtx.fillRect(0, 0, w, h);
+
+  for (const p of bgParticles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+    if (p.x < -20) p.x = w + 20;
+    if (p.x > w + 20) p.x = -20;
+
+    bgCtx.save();
+    bgCtx.globalAlpha = p.alpha;
+    bgCtx.fillStyle = p.color;
+    if (p.sym) {
+      bgCtx.font = '700 18px system-ui';
+      bgCtx.fillText(p.sym, p.x, p.y);
+    } else {
+      bgCtx.beginPath();
+      bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      bgCtx.fill();
+    }
+    bgCtx.restore();
+  }
+  requestAnimationFrame(animateBg);
+}
+
+function launchConfetti() {
+  const palette = ['#00f5ff', '#ff2a9d', '#ffd000', '#39ff14', '#ff6b00', '#ffffff'];
+  for (let i = 0; i < 110; i++) {
+    confetti.push({
+      x: cfCanvas.width * (0.2 + Math.random() * 0.6),
+      y: cfCanvas.height * 0.36,
+      vx: (Math.random() - 0.5) * 13,
+      vy: -Math.random() * 10 - 3,
+      size: Math.random() * 7 + 5,
+      color: palette[i % palette.length],
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.25,
+      life: 1
+    });
+  }
+  if (!cfActive) { cfActive = true; requestAnimationFrame(tickConfetti); }
+}
+
+function tickConfetti() {
+  cfCtx.clearRect(0, 0, cfCanvas.width, cfCanvas.height);
+  confetti = confetti.filter(c => c.life > 0 && c.y < cfCanvas.height + 30);
+  for (const c of confetti) {
+    c.x += c.vx; c.y += c.vy; c.vy += 0.28; c.rot += c.vr; c.life -= 0.012;
+    cfCtx.save();
+    cfCtx.globalAlpha = Math.max(0, c.life);
+    cfCtx.translate(c.x, c.y);
+    cfCtx.rotate(c.rot);
+    cfCtx.fillStyle = c.color;
+    cfCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+    cfCtx.restore();
+  }
+  if (confetti.length) requestAnimationFrame(tickConfetti);
+  else cfActive = false;
+}
+
+/* =========================================================
+   LOS 10 EJERCICIOS (2 BLOQUES DE 5)
+   ========================================================= */
+const exercises = [
+  // BLOQUE 1: HOMOGÉNEAS
+  {
+    id: 'circo', title: 'Festival Escolar', icon: '🎪', visualTag: 'Anfiteatro Radial 3D',
+    kind: 'both', targetDen: 23,
+    terms: [[6, 23, 'Niñas', '#ff2a9d'], [9, 23, 'Niños', '#00f5ff']],
+    leftLabel: 'Adultos', leftColor: '#39ff14',
+    stmt: 'En una función de circo escolar, {0} del público eran niñas y {1} eran niños. El resto eran adultos. ¿Qué fracción eran adultos?',
+    reply: 'Los adultos representan',
+    hint: 'Suma 6/23 + 9/23 = 15/23 y réstalo al total del público (23/23).'
+  },
+  {
+    id: 'pintura', title: 'Pintura Verde', icon: '🎨', visualTag: 'Baldes 3D con Líquido',
+    kind: 'add', targetDen: 5,
+    terms: [[1, 5, 'Pintura azul', '#00b4ff'], [3, 5, 'Pintura amarilla', '#ffd000']],
+    leftLabel: 'Pintura verde', leftColor: '#10b981', unit: 'de galón',
+    stmt: 'Para preparar pintura verde, Elena mezcla {0} de galón de pintura azul con {1} de galón de pintura amarilla. ¿Cuánto obtiene en total?',
+    reply: 'Elena obtiene',
+    hint: 'Como ambos baldes están divididos en 5 niveles iguales, suma 1 + 3 = 4 quintos.'
+  },
+  {
+    id: 'torta', title: 'Torta de Chocolate', icon: '🍰', visualTag: 'Torta 3D Isométrica',
+    kind: 'rest', targetDen: 4,
+    terms: [[3, 4, 'Porciones servidas', '#ff2a9d']],
+    leftLabel: 'Porción para Lucía', leftColor: '#39ff14',
+    stmt: 'Mateo sirvió {0} de una torta de chocolate y dejó el resto para Lucía. ¿Qué fracción de torta le dejó?',
+    reply: 'Le dejó',
+    hint: 'La torta completa tiene 4/4. Si Mateo sirvió 3/4, ¿cuánto queda en el plato?'
+  },
+  {
+    id: 'cometa', title: 'Cinta para Cometa', icon: '🪁', visualTag: 'Cometa + Tijeras Animadas',
+    kind: 'sub', targetDen: 8,
+    terms: [[7, 8, 'Cinta inicial', '#00f5ff'], [3, 8, 'Parte para el lazo', '#ff2a9d']],
+    leftLabel: 'Cinta restante', leftColor: '#39ff14', unit: 'de metro',
+    stmt: 'Sofía tiene {0} de metro de cinta para la cola de su cometa y usa {1} de metro para un lazo. ¿Cuánta cinta le queda?',
+    reply: 'Le queda',
+    hint: 'Resta 7/8 − 3/8 = 4/8. También puedes simplificar 4/8 a 1/2.'
+  },
+  {
+    id: 'lectura', title: 'Maratón de Lectura', icon: '📚', visualTag: 'Anillo Donut 3D',
+    kind: 'both', targetDen: 5,
+    terms: [[2, 5, 'Valeria', '#ff2a9d'], [1, 5, 'Diego', '#00f5ff']],
+    leftLabel: 'Falta leer', leftColor: '#39ff14',
+    stmt: 'Valeria leyó {0} de un libro y Diego leyó {1} del mismo libro. ¿Qué fracción del libro les falta leer entre los dos?',
+    reply: 'Les falta leer',
+    hint: 'Juntos leyeron 2/5 + 1/5 = 3/5. Para completar el libro (5/5), faltan 2/5.'
+  },
+
+  // BLOQUE 2: HETEROGÉNEAS POR FRACCIONES EQUIVALENTES
+  {
+    id: 'jugo', title: 'Jugo de Maracuyá', icon: '🍹', visualTag: 'Jarras 3D con Láser',
+    kind: 'add', targetDen: 6,
+    terms: [[2, 3, 'Jarra 1', '#ffd000'], [1, 6, 'Jarra 2', '#ff8c00']],
+    leftLabel: 'Jugo reunido', leftColor: '#ffb703', unit: 'de litro',
+    stmt: 'Ana vierte {0} de litro de jugo de una jarra y {1} de litro de otra. ¿Cuánto jugo reúne?',
+    reply: 'Ana reúne',
+    hint: 'Amplifica 2/3 multiplicando por 2 arriba y abajo: 2/3 = 4/6. Luego suma 4/6 + 1/6.'
+  },
+  {
+    id: 'chacra', title: 'La Chacra', icon: '🌱', visualTag: 'Parcela 3D Isométrica',
+    kind: 'both', targetDen: 12,
+    terms: [[1, 3, 'Zanahorias 🥕', '#ff6b00'], [1, 4, 'Lechugas 🥬', '#22c55e']],
+    leftLabel: 'Tomates 🍅', leftColor: '#ef4444',
+    stmt: 'Un campesino sembró {0} de su chacra con zanahorias y {1} con lechugas. El resto lo sembró con tomates. ¿Qué fracción sembró con tomates?',
+    reply: 'Sembró con tomates',
+    hint: 'Busca fracciones equivalentes en doceavos: 1/3 = 4/12 y 1/4 = 3/12. Suman 7/12, así que quedan 5/12.'
+  },
+  {
+    id: 'pizza', title: 'Pizza de Amigos', icon: '🍕', visualTag: 'Pizza 3D + Cortador Láser',
+    kind: 'both', targetDen: 6,
+    terms: [[1, 2, 'Julia', '#ff2a9d'], [1, 3, 'Leo', '#00f5ff']],
+    leftLabel: 'Pizza que quedó', leftColor: '#39ff14',
+    stmt: 'Julia comió {0} de una pizza y Leo comió {1} de la misma pizza. ¿Qué fracción quedó?',
+    reply: 'Quedó',
+    hint: 'Lleva ambas a sextos: 1/2 = 3/6 y 1/3 = 2/6. Comieron 5/6 en total.'
+  },
+  {
+    id: 'robot', title: 'Listón de Robótica', icon: '🤖', visualTag: 'Robot + Cinta LED',
+    kind: 'sub', targetDen: 12,
+    terms: [[5, 6, 'Cinta inicial', '#00f5ff'], [1, 4, 'Parte cortada', '#ff2a9d']],
+    leftLabel: 'Cinta LED restante', leftColor: '#39ff14', unit: 'de metro',
+    stmt: 'Bruno tiene {0} de metro de cinta LED para su robot y corta {1} de metro. ¿Cuánto le queda?',
+    reply: 'Le queda',
+    hint: 'Usa equivalentes en 12avos: 5/6 = 10/12 y 1/4 = 3/12. Resta 10/12 − 3/12.'
+  },
+  {
+    id: 'tablas', title: 'Tablas del Carpintero', icon: '🪵', visualTag: 'Tablas 3D + Regla',
+    kind: 'add', targetDen: 8,
+    terms: [[5, 8, 'Tabla 1', '#d97706'], [3, 4, 'Tabla 2', '#f59e0b'], [1, 2, 'Tabla 3', '#b45309']],
+    leftLabel: 'Grosor total', leftColor: '#fbbf24', unit: 'pulgadas',
+    stmt: 'Un carpintero pega tres tablas una sobre otra para hacer una puerta. Sus grosores son {0}, {1} y {2} de pulgada. ¿Cuál es el grosor total?',
+    reply: 'El grosor total es',
+    hint: 'Convierte todas a octavos: 5/8 queda igual, 3/4 = 6/8 y 1/2 = 4/8. Suman 15/8 = 1 7/8.'
+  }
+];
+
+/* =========================================================
+   CONSTRUCCIÓN DE PASOS EN LATEX
+   ========================================================= */
+function buildEquivTable(terms, targetDen) {
+  return `<div class="equiv-table">${terms.map(([n, d, label]) => {
+    const need = targetDen / d;
+    const maxM = Math.max(4, need);
+    const items = [];
+    for (let m = 1; m <= maxM; m++) {
+      if (m > 1) items.push(`<span class="eq-op">×${m}</span>`);
+      const isMatch = (d * m === targetDen);
+      items.push(`<span class="eq-chip ${isMatch ? 'match' : ''}">${tex(fracTex(n * m, d * m))}</span>`);
+    }
+    return `<div class="equiv-row"><span class="equiv-label">${label}:</span>${items.join('')}</div>`;
+  }).join('')}</div>`;
+}
+
+function buildLesson(ex) {
+  const { terms, kind, targetDen } = ex;
+  const isHet = terms.some(t => t[1] !== targetDen);
+  const counts = terms.map(([n, d]) => (n * targetDen) / d);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const steps = [];
+
+  steps.push({
+    phase: 'init',
+    title: 'Identificamos los datos',
+    desc: isHet
+      ? 'Las fracciones tienen distinto denominador: sus partes tienen tamaños diferentes.'
+      : `Todas las fracciones comparten el denominador ${targetDen}: sus partes miden igual.`,
+    math: terms.map(([n, d]) => tex(fracTex(n, d))).join(' &nbsp; '),
+    note: isHet
+      ? 'Observa el gráfico: necesitamos cortar las piezas del mismo tamaño usando fracciones equivalentes.'
+      : 'Como ya tienen el mismo denominador, podemos operar directamente con los numeradores.'
+  });
+
+  if (isHet) {
+    steps.push({
+      phase: 'equiv',
+      title: 'Tabla de Fracciones Equivalentes',
+      desc: `Amplificamos multiplicando arriba y abajo por el mismo número hasta coincidir en denominador ${targetDen}.`,
+      math: buildEquivTable(terms, targetDen),
+      note: 'Usa los botones del Explorador de Cortes (×1, ×2, ×3, ×4) para ver el corte láser en vivo.'
+    });
+
+    const eqMath = terms.map(([n, d], i) => {
+      const m = targetDen / d;
+      if (m === 1) return tex(`${fracTex(n, d)} \\text{ (ya está en ${targetDen}avos)}`);
+      return tex(`${fracTex(n, d)} = \\dfrac{${n} \\cdot ${m}}{${d} \\cdot ${m}} = ${fracTex(counts[i], targetDen)}`);
+    }).join('<div style="width:100%;height:4px"></div>');
+
+    steps.push({
+      phase: 'equiv-done',
+      title: 'Reescribimos con igual denominador',
+      desc: `Ahora todas las fracciones están expresadas en ${targetDen} partes iguales.`,
+      math: eqMath,
+      note: '¡Listo! La cantidad real no cambió, pero ahora todas las piezas tienen el mismo tamaño.'
+    });
+  }
+
+  if (kind === 'add' || kind === 'both') {
+    const sumTex = counts.map(c => fracTex(c, targetDen)).join(' + ')
+      + ` = \\dfrac{${counts.join(' + ')}}{${targetDen}} = ${fracTex(total, targetDen)}`;
+    steps.push({
+      phase: 'add',
+      title: 'Sumamos las partes',
+      desc: `Sumamos los numeradores y mantenemos el denominador ${targetDen}.`,
+      math: tex(sumTex),
+      note: total > targetDen
+        ? 'Al superar 1 unidad completa, las partes sobrantes forman parte de la siguiente unidad.'
+        : 'Observa en el escenario 3D cómo se reúnen las partes.'
+    });
+  }
+
+  let result = total;
+  if (kind !== 'add') {
+    const initVal = kind === 'sub' ? counts[0] : targetDen;
+    const takeVal = kind === 'sub' ? counts[1] : total;
+    result = initVal - takeVal;
+    const subTex = `${fracTex(initVal, targetDen)} - ${fracTex(takeVal, targetDen)} = \\dfrac{${initVal} - ${takeVal}}{${targetDen}} = ${fracTex(result, targetDen)}`;
+    steps.push({
+      phase: 'sub',
+      title: 'Restamos para hallar lo que queda',
+      desc: kind === 'sub'
+        ? `Quitamos ${takeVal} partes de las ${initVal} iniciales.`
+        : `La unidad completa es ${targetDen}/${targetDen}. Quitamos las ${takeVal} partes usadas.`,
+      math: tex(subTex),
+      note: 'Las partes retiradas se separan en el gráfico para mostrar claramente el resultado.'
+    });
+  }
+
+  const g = gcd(result, targetDen);
+  const simN = result / g;
+  const simD = targetDen / g;
+  let finalTex = fracTex(simN, simD);
+  let desc = 'Expresamos la respuesta final al problema.';
+
+  if (result > targetDen) {
+    const w = Math.floor(result / targetDen);
+    const rem = result % targetDen;
+    finalTex = `${fracTex(result, targetDen)} = ${w} + ${fracTex(rem, targetDen)} = ${w}${fracTex(rem, targetDen)}`;
+    desc = `Convertimos a número mixto: ${w} unidad completa y ${rem}/${targetDen}.`;
+  } else if (g > 1) {
+    finalTex = `${fracTex(result, targetDen)} = \\dfrac{${result} \\div ${g}}{${targetDen} \\div ${g}} = ${fracTex(simN, simD)}`;
+    desc = `Simplificamos dividiendo numerador y denominador entre ${g}.`;
+  }
+
+  steps.push({
+    phase: 'final',
+    title: 'Respuesta final',
+    desc,
+    math: `${tex(finalTex)} <span style="color:#39ff14;font-weight:800;margin-left:6px">${ex.reply}${ex.unit ? ' (' + ex.unit + ')' : ''}</span>`,
+    note: '¡Excelente! Ahora escribe tu respuesta en la caja de la derecha para ganar la estrella ⭐.'
+  });
+
+  return { steps, result, targetDen, simN, simD, g };
+}
+
+/* =========================================================
+   UTILIDADES SVG 3D (GRADIENTES, BRILLOS E INSIGNIAS)
+   ========================================================= */
+function polar(cx, cy, r, angle) {
+  return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+}
+
+function svgDefs() {
+  return `<defs>
+    <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="28%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="75%" stop-color="#000000" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>`;
+}
+
+// Insignia de fracción de alto contraste dentro de los gráficos SVG
+function svgFracBadge(cx, cy, num, den, accent = '#00f5ff', caption = '') {
+  const w = 58, h = caption ? 58 : 44;
+  return `<g class="svg-pop">
+    <rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="11" fill="#0d0522" fill-opacity="0.92" stroke="${accent}" stroke-width="2.2"/>
+    <text x="${cx}" y="${cy - (caption ? 10 : 5)}" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">${num}</text>
+    <line x1="${cx - 17}" y1="${cy - (caption ? 4 : 0)}" x2="${cx + 17}" y2="${cy - (caption ? 4 : 0)}" stroke="${accent}" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="${cx}" y="${cy + (caption ? 13 : 16)}" text-anchor="middle" fill="${accent}" font-size="16" font-weight="900">${den}</text>
+    ${caption ? `<text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="#dfd4ff" font-size="9.5" font-weight="800">${caption}</text>` : ''}
+  </g>`;
+}
+
+/* =========================================================
+   GRÁFICOS 3D TEMÁTICOS (10 ESCENARIOS SIN RECORTES)
+   ========================================================= */
+function renderVisualSVG(ex, phase, mults) {
+  const isEquivLive = phase === 'equiv';
+  const showMerged = phase === 'add' || phase === 'sub' || phase === 'final';
+  const showCut = phase === 'sub' || phase === 'final';
+  const showEquiv = phase === 'equiv-done' || showMerged;
+
+  // 1. FESTIVAL ESCOLAR: Anfiteatro radial 3D de 23 sectores + carpa de circo
+  if (ex.id === 'circo') {
+    const N = 23, cx = 230, cy = 128, rOut = 98, rIn = 40;
+    let paths = '';
+    for (let i = 0; i < N; i++) {
+      const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / N;
+      const a1 = a0 + (2 * Math.PI) / N - 0.025;
+      let fill = 'rgba(255,255,255,0.12)';
+      let stroke = '#120629';
+      let offset = 0;
+      if (i < 6) { fill = '#ff2a9d'; if (showCut) offset = 7; }
+      else if (i < 15) { fill = '#00f5ff'; if (showCut) offset = 7; }
+      else if (showCut) { fill = '#39ff14'; stroke = '#0b2405'; }
+
+      const mid = (a0 + a1) / 2;
+      const ox = Math.cos(mid) * offset, oy = Math.sin(mid) * offset;
+      const [x1, y1] = polar(cx + ox, cy + oy, rOut, a0);
+      const [x2, y2] = polar(cx + ox, cy + oy, rOut, a1);
+      const [x3, y3] = polar(cx + ox, cy + oy, rIn, a1);
+      const [x4, y4] = polar(cx + ox, cy + oy, rIn, a0);
+      paths += `<path d="M${x1} ${y1} A${rOut} ${rOut} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${rIn} ${rIn} 0 0 0 ${x4} ${y4} Z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" class="svg-pop"/>`;
+    }
+    return `<svg viewBox="0 0 460 272" preserveAspectRatio="xMidYMid meet" aria-label="Anfiteatro radial de 23 sectores">
+      ${svgDefs()}
+      <ellipse cx="230" cy="142" rx="112" ry="96" fill="rgba(0,0,0,0.4)"/>
+      ${paths}
+      <circle cx="230" cy="128" r="36" fill="#220d4a" stroke="#ffd000" stroke-width="2.5" filter="url(#neonGlow)"/>
+      <polygon points="230,100 206,128 254,128" fill="#ff2a9d"/>
+      <polygon points="230,100 218,128 242,128" fill="#ffd000"/>
+      <rect x="210" y="128" width="40" height="20" rx="3" fill="#fff"/>
+      <rect x="224" y="135" width="12" height="13" rx="6" fill="#220d4a"/>
+      ${svgFracBadge(395, 58, 6, 23, '#ff2a9d', 'Niñas')}
+      ${svgFracBadge(395, 192, 9, 23, '#00f5ff', 'Niños')}
+      ${svgFracBadge(62, 128, showCut ? 8 : '?', 23, '#39ff14', 'Adultos')}
+      <text x="230" y="258" text-anchor="middle" fill="#e4dbff" font-size="13.5" font-weight="800">23 sectores iguales · ${showCut ? 'Quedan 8/23 adultos' : '6/23 niñas + 9/23 niños'}</text>
+    </svg>`;
+  }
+
+  // 2. PINTURA VERDE: 3 Baldes cilíndricos 3D translúcidos
+  if (ex.id === 'pintura') {
+    const bucket = (x, label, levels, color, num) => {
+      const hMax = 114, yBot = 172, hFill = (levels / 5) * hMax, yTop = yBot - hFill;
+      let ticks = '';
+      for (let k = 1; k <= 5; k++) {
+        const ty = yBot - (k / 5) * hMax;
+        ticks += `<line x1="${x + 4}" y1="${ty}" x2="${x + 76}" y2="${ty}" stroke="rgba(255,255,255,0.42)" stroke-dasharray="3 3"/>`;
+      }
+      return `<g class="svg-pop">
+        <ellipse cx="${x + 40}" cy="180" rx="42" ry="9" fill="rgba(0,0,0,0.45)"/>
+        <rect x="${x}" y="52" width="80" height="122" rx="10" fill="rgba(255,255,255,0.08)" stroke="#a78bfa" stroke-width="2"/>
+        ${levels > 0 ? `<rect x="${x + 2}" y="${yTop}" width="76" height="${hFill}" rx="7" fill="${color}" opacity="0.92"/>
+        <ellipse cx="${x + 40}" cy="${yTop}" rx="38" ry="7" fill="#ffffff" opacity="0.35" class="wave-anim"/>` : ''}
+        <rect x="${x}" y="52" width="80" height="122" rx="10" fill="url(#glassShine)" pointer-events="none"/>
+        ${ticks}
+        <ellipse cx="${x + 40}" cy="52" rx="40" ry="9" fill="rgba(255,255,255,0.16)" stroke="#00f5ff" stroke-width="2"/>
+        ${svgFracBadge(x + 40, 224, num, 5, color, label)}
+      </g>`;
+    };
+    return `<svg viewBox="0 0 460 272" preserveAspectRatio="xMidYMid meet" aria-label="Baldes 3D de pintura">
+      ${svgDefs()}
+      ${bucket(32, 'Azul', 1, '#00b4ff', 1)}
+      <text x="150" y="122" text-anchor="middle" fill="#00f5ff" font-size="30" font-weight="900" filter="url(#neonGlow)">+</text>
+      ${bucket(188, 'Amarilla', 3, '#ffd000', 3)}
+      <text x="308" y="122" text-anchor="middle" fill="#39ff14" font-size="30" font-weight="900" filter="url(#neonGlow)">=</text>
+      ${bucket(344, 'Verde', showMerged ? 4 : 0, '#10b981', showMerged ? 4 : '?')}
+    </svg>`;
+  }
+
+  // 3. TORTA DE CHOCOLATE EN 3D (Con orden de dibujo correcto atrás -> adelante)
+  if (ex.id === 'torta') {
+    const cx = 230, cy = 104, rx = 104, ry = 54, h = 42;
+    // Orden pintor: primero los 2 cuadrantes traseros, luego los 2 delanteros
+    const slices = [
+      { a0: Math.PI, a1: 1.5 * Math.PI, served: false },
+      { a0: -Math.PI / 2, a1: 0, served: true },
+      { a0: Math.PI / 2, a1: Math.PI, served: true },
+      { a0: 0, a1: Math.PI / 2, served: true }
+    ];
+    let svgSlices = '';
+    slices.forEach((s) => {
+      const mid = (s.a0 + s.a1) / 2;
+      const dist = (s.served && showCut) ? 24 : 3;
+      const dx = Math.cos(mid) * dist, dy = Math.sin(mid) * dist * 0.62;
+      const x1 = cx + dx + rx * Math.cos(s.a0), y1 = cy + dy + ry * Math.sin(s.a0);
+      const x2 = cx + dx + rx * Math.cos(s.a1), y2 = cy + dy + ry * Math.sin(s.a1);
+      const topCol = s.served ? '#5c2c16' : '#78350f';
+      const sideCol = s.served ? '#3d1a0b' : '#4a200e';
+      const glow = (!s.served && showCut) ? 'stroke="#39ff14" stroke-width="3.2" filter="url(#neonGlow)"' : 'stroke="#2b1106" stroke-width="1.5"';
+      const fx = cx + dx + rx * 0.56 * Math.cos(mid), fy = cy + dy + ry * 0.56 * Math.sin(mid);
+
+      svgSlices += `<g class="svg-pop" opacity="${s.served && showCut ? 0.52 : 1}">
+        <path d="M${x1} ${y1} A${rx} ${ry} 0 0 1 ${x2} ${y2} L${x2} ${y2 + h} A${rx} ${ry} 0 0 0 ${x1} ${y1 + h} Z" fill="${sideCol}"/>
+        <path d="M${x1} ${y1 + h * 0.45} A${rx} ${ry} 0 0 1 ${x2} ${y2 + h * 0.45} L${x2} ${y2 + h * 0.62} A${rx} ${ry} 0 0 0 ${x1} ${y1 + h * 0.62} Z" fill="#fde68a"/>
+        <path d="M${cx + dx} ${cy + dy} L${x1} ${y1} A${rx} ${ry} 0 0 1 ${x2} ${y2} Z" fill="${topCol}" ${glow}/>
+        <circle cx="${fx}" cy="${fy}" r="7.5" fill="#ff2a55"/>
+        <circle cx="${fx - 2}" cy="${fy - 2}" r="2.2" fill="#ff9eb5"/>
+      </g>`;
+    });
+    return `<svg viewBox="0 0 460 264" preserveAspectRatio="xMidYMid meet" aria-label="Torta de chocolate en 3D">
+      ${svgDefs()}
+      <ellipse cx="230" cy="156" rx="140" ry="64" fill="rgba(255,255,255,0.12)" stroke="#00f5ff" stroke-width="2.2"/>
+      ${svgSlices}
+      ${svgFracBadge(62, 76, 1, 4, '#39ff14', 'Lucía')}
+      ${svgFracBadge(398, 76, 3, 4, '#ff2a9d', 'Servido')}
+      <text x="230" y="248" text-anchor="middle" fill="#39ff14" font-size="13.5" font-weight="800">${showCut ? 'Mateo sirvió 3/4 · Queda 1/4 para Lucía' : 'Torta dividida en 4 porciones iguales'}</text>
+    </svg>`;
+  }
+
+  // 4. CINTA PARA COMETA: Cometa vibrante + cinta de 8 segmentos + tijeras
+  if (ex.id === 'cometa') {
+    let segs = '';
+    for (let i = 0; i < 8; i++) {
+      const x = 148 + i * 34;
+      let fill = 'rgba(255,255,255,0.12)';
+      let cutStyle = '';
+      if (i < 4) fill = showCut ? '#39ff14' : '#00f5ff';
+      else if (i < 7) { fill = '#ff2a9d'; if (showCut) cutStyle = 'opacity="0.35" transform="translate(10, 12)"'; }
+      segs += `<g ${cutStyle} class="svg-pop">
+        <rect x="${x}" y="114" width="30" height="30" rx="6" fill="${fill}" stroke="#120629" stroke-width="2"/>
+        <text x="${x + 15}" y="134" text-anchor="middle" fill="#120629" font-size="12" font-weight="900">${i + 1}</text>
+      </g>`;
+    }
+    return `<svg viewBox="0 0 460 256" preserveAspectRatio="xMidYMid meet" aria-label="Cometa con cinta de 8 partes">
+      ${svgDefs()}
+      <g class="svg-pop">
+        <polygon points="74,36 122,98 74,170 26,98" fill="#ff2a9d" stroke="#ffd000" stroke-width="3"/>
+        <polygon points="74,36 122,98 74,98" fill="#00f5ff"/>
+        <polygon points="74,170 26,98 74,98" fill="#ffd000"/>
+        <line x1="74" y1="36" x2="74" y2="170" stroke="#fff" stroke-width="2"/>
+        <line x1="26" y1="98" x2="122" y2="98" stroke="#fff" stroke-width="2"/>
+      </g>
+      <path d="M122 98 Q136 129 148 129" fill="none" stroke="#ffd000" stroke-width="3"/>
+      ${segs}
+      ${showCut ? `<g transform="translate(274, 68)" class="svg-pop">
+        <text x="0" y="25" font-size="30">✂️</text>
+        <line x1="10" y1="32" x2="10" y2="88" stroke="#ffd000" stroke-width="2.5" class="laser-line"/>
+      </g>` : ''}
+      ${svgFracBadge(214, 198, showCut ? 4 : 7, 8, showCut ? '#39ff14' : '#00f5ff', showCut ? 'Queda' : 'Inicial')}
+      ${svgFracBadge(338, 198, 3, 8, '#ff2a9d', 'Lazo')}
+      <text x="230" y="246" text-anchor="middle" fill="#e4dbff" font-size="13.5" font-weight="800">${showCut ? 'Se cortaron 3/8 · Quedan 4/8 = 1/2 m' : '7/8 de metro de cinta (1/8 vacío)'}</text>
+    </svg>`;
+  }
+
+  // 5. MARATÓN DE LECTURA: Anillo Donut 3D + Libro central
+  if (ex.id === 'lectura') {
+    const cx = 230, cy = 118, rOut = 92, rIn = 46;
+    let arcs = '';
+    for (let i = 0; i < 5; i++) {
+      const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      const a1 = a0 + (2 * Math.PI) / 5 - 0.045;
+      let fill = 'rgba(255,255,255,0.12)';
+      if (i < 2) fill = '#ff2a9d';
+      else if (i < 3) fill = '#00f5ff';
+      else if (showCut) fill = '#39ff14';
+      const [x1, y1] = polar(cx, cy, rOut, a0), [x2, y2] = polar(cx, cy, rOut, a1);
+      const [x3, y3] = polar(cx, cy, rIn, a1), [x4, y4] = polar(cx, cy, rIn, a0);
+      arcs += `<path d="M${x1} ${y1} A${rOut} ${rOut} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${rIn} ${rIn} 0 0 0 ${x4} ${y4} Z" fill="${fill}" stroke="#120629" stroke-width="2.2" class="svg-pop"/>`;
+    }
+    return `<svg viewBox="0 0 460 260" preserveAspectRatio="xMidYMid meet" aria-label="Anillo de lectura en 5 partes">
+      ${svgDefs()}
+      <circle cx="230" cy="126" r="92" fill="rgba(0,0,0,0.4)"/>
+      ${arcs}
+      <text x="230" y="131" text-anchor="middle" font-size="36">📚</text>
+      ${svgFracBadge(392, 68, 2, 5, '#ff2a9d', 'Valeria')}
+      ${svgFracBadge(392, 178, 1, 5, '#00f5ff', 'Diego')}
+      ${svgFracBadge(68, 122, showCut ? 2 : '?', 5, '#39ff14', 'Falta')}
+      <text x="230" y="246" text-anchor="middle" fill="#e4dbff" font-size="13.5" font-weight="800">${showCut ? 'Leyeron 3/5 · Faltan 2/5 del libro' : 'Valeria (2/5) y Diego (1/5)'}</text>
+    </svg>`;
+  }
+
+  // 6. JUGO DE MARACUYÁ: Jarras 3D graduadas con líneas láser de equivalencia
+  if (ex.id === 'jugo') {
+    const m0 = isEquivLive ? (mults[0] || 1) : (showEquiv ? 2 : 1);
+    const m1 = isEquivLive ? (mults[1] || 1) : 1;
+    const jar = (x, label, n, d, color) => {
+      const hMax = 114, yBot = 170, hFill = (n / d) * hMax, yTop = yBot - hFill;
+      let lines = '';
+      for (let k = 1; k < d; k++) {
+        const ly = yBot - (k / d) * hMax;
+        lines += `<line x1="${x + 3}" y1="${ly}" x2="${x + 77}" y2="${ly}" stroke="${d === 6 ? '#00f5ff' : '#fff'}" stroke-width="${d === 6 ? 1.8 : 1.2}" class="${d === 6 ? 'laser-line' : ''}"/>`;
+      }
+      return `<g class="svg-pop">
+        <ellipse cx="${x + 40}" cy="178" rx="42" ry="9" fill="rgba(0,0,0,0.45)"/>
+        <path d="M${x + 80} 72 Q${x + 98} 72 ${x + 98} 102 Q${x + 98} 132 ${x + 80} 132" fill="none" stroke="#a78bfa" stroke-width="4.5"/>
+        <rect x="${x}" y="52" width="80" height="120" rx="10" fill="rgba(255,255,255,0.08)" stroke="#a78bfa" stroke-width="2"/>
+        ${n > 0 ? `<rect x="${x + 2}" y="${yTop}" width="76" height="${hFill}" rx="7" fill="${color}" opacity="0.92"/>
+        <ellipse cx="${x + 40}" cy="${yTop}" rx="38" ry="6" fill="#fff3b0" opacity="0.6" class="wave-anim"/>` : ''}
+        <rect x="${x}" y="52" width="80" height="120" rx="10" fill="url(#glassShine)" pointer-events="none"/>
+        ${lines}
+        ${svgFracBadge(x + 40, 222, n > 0 ? n : '?', d, color, label)}
+      </g>`;
+    };
+    return `<svg viewBox="0 0 460 272" preserveAspectRatio="xMidYMid meet" aria-label="Jarras de jugo de maracuyá">
+      ${svgDefs()}
+      ${jar(24, 'Jarra 1', 2 * m0, 3 * m0, '#ffd000')}
+      <text x="148" y="120" text-anchor="middle" fill="#00f5ff" font-size="28" font-weight="900" filter="url(#neonGlow)">+</text>
+      ${jar(178, 'Jarra 2', 1 * m1, 6 * m1, '#ff8c00')}
+      <text x="302" y="120" text-anchor="middle" fill="#39ff14" font-size="28" font-weight="900" filter="url(#neonGlow)">=</text>
+      ${jar(332, 'Total', showMerged ? 5 : 0, 6, '#ffb703')}
+    </svg>`;
+  }
+
+  // 7. LA CHACRA: Parcela proporcional exacta (antes y después de subdividir en 12)
+  if (ex.id === 'chacra') {
+    const m0 = isEquivLive ? (mults[0] || 1) : (showEquiv ? 4 : 1);
+    const m1 = isEquivLive ? (mults[1] || 1) : (showEquiv ? 3 : 1);
+    const subdivided = showEquiv || (isEquivLive && m0 === 4 && m1 === 3);
+
+    if (subdivided) {
+      let cells = '';
+      const cols = 4, rows = 3, startX = 68, startY = 34, totalW = 324, totalH = 156;
+      const cw = totalW / cols - 5, ch = totalH / rows - 5;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          let fill = '#5c3a21', icon = '';
+          if (idx < 4) { fill = '#9a3412'; icon = '🥕'; }
+          else if (idx < 7) { fill = '#166534'; icon = '🥬'; }
+          else if (showCut) { fill = '#991b1b'; icon = '🍅'; }
+          const x = startX + c * (totalW / cols) + 2.5;
+          const y = startY + r * (totalH / rows) + 2.5;
+          cells += `<g class="svg-pop">
+            <rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="8" fill="${fill}" stroke="#00f5ff" stroke-width="1.8"/>
+            <text x="${x + cw / 2}" y="${y + ch / 2 + 7}" text-anchor="middle" font-size="22">${icon}</text>
+          </g>`;
+        }
+      }
+      return `<svg viewBox="0 0 460 274" preserveAspectRatio="xMidYMid meet" aria-label="Parcela de chacra en 12 partes iguales">
+        ${svgDefs()}
+        <rect x="58" y="24" width="344" height="176" rx="15" fill="#3b2313" stroke="#a16207" stroke-width="3.5"/>
+        ${cells}
+        ${svgFracBadge(115, 232, 4, 12, '#ff6b00', 'Zanahorias')}
+        ${svgFracBadge(230, 232, 3, 12, '#22c55e', 'Lechugas')}
+        ${svgFracBadge(345, 232, showCut ? 5 : '?', 12, '#ef4444', 'Tomates')}
+      </svg>`;
+    }
+
+    // Antes de igualar: barras proporcionales exactas (1/3 y 1/4 del terreno)
+    const barW = 324, x0 = 68;
+    const drawStrip = (y, n, d, mult, color, icon) => {
+      const parts = d * mult, filled = n * mult, pw = barW / parts;
+      let segs = '';
+      for (let i = 0; i < parts; i++) {
+        segs += `<rect x="${x0 + i * pw + 1.5}" y="${y}" width="${pw - 3}" height="52" rx="7" fill="${i < filled ? color : '#3b2313'}" stroke="${mult > 1 ? '#00f5ff' : '#ffd000'}" stroke-width="1.8" class="svg-pop"/>`;
+        if (i < filled) segs += `<text x="${x0 + i * pw + pw / 2}" y="${y + 33}" text-anchor="middle" font-size="${parts > 6 ? 15 : 22}">${icon}</text>`;
+      }
+      return segs;
+    };
+    return `<svg viewBox="0 0 460 274" preserveAspectRatio="xMidYMid meet" aria-label="Parcelas de 1/3 y 1/4 sin igualar">
+      ${svgDefs()}
+      <rect x="58" y="24" width="344" height="156" rx="15" fill="#26160b" stroke="#a16207" stroke-width="3"/>
+      ${drawStrip(38, 1, 3, m0, '#9a3412', '🥕')}
+      ${drawStrip(112, 1, 4, m1, '#166534', '🥬')}
+      ${svgFracBadge(155, 224, 1 * m0, 3 * m0, '#ff6b00', 'Zanahorias')}
+      ${svgFracBadge(305, 224, 1 * m1, 4 * m1, '#22c55e', 'Lechugas')}
+      <text x="230" y="266" text-anchor="middle" fill="#ffd000" font-size="12.5" font-weight="800">Amplifica ambas hasta llegar a 12 partes iguales</text>
+    </svg>`;
+  }
+
+  // 8. PIZZA DE AMIGOS: Pizza 3D (muestra 1/2 y 1/3 antes, y 6 porciones iguales con láser después)
+  if (ex.id === 'pizza') {
+    const cx = 230, cy = 116, r = 90;
+    const m0 = isEquivLive ? (mults[0] || 1) : (showEquiv ? 3 : 1);
+    const m1 = isEquivLive ? (mults[1] || 1) : (showEquiv ? 2 : 1);
+    const isSix = showEquiv || (isEquivLive && m0 === 3 && m1 === 2);
+
+    if (isSix) {
+      let slices = '';
+      for (let i = 0; i < 6; i++) {
+        const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
+        const a1 = a0 + (2 * Math.PI) / 6;
+        const mid = (a0 + a1) / 2;
+        const eaten = i < 5;
+        const dist = (eaten && showCut) ? 16 : 2;
+        const ox = Math.cos(mid) * dist, oy = Math.sin(mid) * dist;
+        const [x1, y1] = polar(cx + ox, cy + oy, r, a0);
+        const [x2, y2] = polar(cx + ox, cy + oy, r, a1);
+        const [px, py] = polar(cx + ox, cy + oy, r * 0.56, mid);
+        const tint = i < 3 ? '#ff2a9d' : (i < 5 ? '#00f5ff' : '#39ff14');
+        slices += `<g class="svg-pop" opacity="${eaten && showCut ? 0.52 : 1}">
+          <path d="M${cx + ox} ${cy + oy} L${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="#facc15" stroke="#b45309" stroke-width="5"/>
+          <path d="M${cx + ox} ${cy + oy} L${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${tint}" opacity="0.34" stroke="#00f5ff" stroke-width="2" class="laser-line"/>
+          <circle cx="${px}" cy="${py}" r="8.5" fill="#dc2626"/>
+        </g>`;
+      }
+      return `<svg viewBox="0 0 460 264" preserveAspectRatio="xMidYMid meet" aria-label="Pizza dividida en 6 porciones">
+        ${svgDefs()}
+        <circle cx="230" cy="122" r="98" fill="rgba(0,0,0,0.4)"/>
+        ${slices}
+        ${svgFracBadge(394, 72, 3, 6, '#ff2a9d', 'Julia')}
+        ${svgFracBadge(394, 174, 2, 6, '#00f5ff', 'Leo')}
+        ${svgFracBadge(66, 118, showCut ? 1 : '?', 6, '#39ff14', 'Queda')}
+        <text x="230" y="250" text-anchor="middle" fill="#39ff14" font-size="13.5" font-weight="800">${showCut ? 'Comieron 5/6 · Quedó 1/6 de pizza' : 'Cortador láser: 6 porciones iguales'}</text>
+      </svg>`;
+    }
+
+    // Antes de igualar: 2 pizzas comparativas que se subdividen en vivo con el explorador
+    const miniPizza = (px, py, n, d, mult, tint, label) => {
+      const parts = d * mult, filled = n * mult, rr = 66;
+      let sl = '';
+      for (let i = 0; i < parts; i++) {
+        const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / parts;
+        const a1 = a0 + (2 * Math.PI) / parts;
+        const [x1, y1] = polar(px, py, rr, a0), [x2, y2] = polar(px, py, rr, a1);
+        const large = (a1 - a0) > Math.PI ? 1 : 0;
+        sl += `<path d="M${px} ${py} L${x1} ${y1} A${rr} ${rr} 0 ${large} 1 ${x2} ${y2} Z" fill="${i < filled ? '#facc15' : 'rgba(255,255,255,0.08)'}" stroke="#b45309" stroke-width="3"/>`;
+        if (i < filled) sl += `<path d="M${px} ${py} L${x1} ${y1} A${rr} ${rr} 0 ${large} 1 ${x2} ${y2} Z" fill="${tint}" opacity="0.38" stroke="#00f5ff" stroke-width="1.6"/>`;
+      }
+      return `<g class="svg-pop">
+        <circle cx="${px}" cy="${py + 5}" r="${rr}" fill="rgba(0,0,0,0.35)"/>
+        ${sl}
+        ${svgFracBadge(px, py + 104, filled, parts, tint, label)}
+      </g>`;
+    };
+    return `<svg viewBox="0 0 460 264" preserveAspectRatio="xMidYMid meet" aria-label="Comparación de 1/2 y 1/3 de pizza">
+      ${svgDefs()}
+      ${miniPizza(132, 102, 1, 2, m0, '#ff2a9d', 'Julia')}
+      <text x="230" y="108" text-anchor="middle" fill="#ffd000" font-size="24" font-weight="900">vs</text>
+      ${miniPizza(328, 102, 1, 3, m1, '#00f5ff', 'Leo')}
+      <text x="230" y="252" text-anchor="middle" fill="#e4dbff" font-size="13" font-weight="800">Tamaños distintos: amplifica hasta igualar en sextos</text>
+    </svg>`;
+  }
+
+  // 9. LISTÓN DE ROBÓTICA: Mini-robot + Cinta LED dinámica
+  if (ex.id === 'robot') {
+    const m0 = isEquivLive ? (mults[0] || 1) : (showEquiv ? 2 : 1);
+    const m1 = isEquivLive ? (mults[1] || 1) : (showEquiv ? 3 : 1);
+    const isTwelve = showEquiv || (isEquivLive && m0 === 2 && m1 === 3);
+    const totalSegs = isTwelve ? 12 : 6 * m0;
+    const filledInit = isTwelve ? 10 : 5 * m0;
+    let leds = '';
+    const w = 296 / totalSegs;
+    for (let i = 0; i < totalSegs; i++) {
+      const x = 130 + i * w;
+      let fill = 'rgba(255,255,255,0.12)';
+      let op = 1;
+      if (isTwelve) {
+        if (i < 7) fill = showCut ? '#39ff14' : '#00f5ff';
+        else if (i < 10) { fill = '#ff2a9d'; if (showCut) op = 0.28; }
+      } else {
+        if (i < filledInit) fill = '#00f5ff';
+      }
+      leds += `<rect x="${x}" y="94" width="${Math.max(4, w - 3)}" height="36" rx="4" fill="${fill}" opacity="${op}" stroke="#120629" stroke-width="1.4" class="svg-pop"/>`;
+    }
+    return `<svg viewBox="0 0 460 256" preserveAspectRatio="xMidYMid meet" aria-label="Robot con cinta LED">
+      ${svgDefs()}
+      <g class="svg-pop">
+        <rect x="26" y="70" width="76" height="72" rx="15" fill="#334155" stroke="#00f5ff" stroke-width="2.5"/>
+        <circle cx="50" cy="98" r="7.5" fill="#00f5ff" filter="url(#neonGlow)"/>
+        <circle cx="78" cy="98" r="7.5" fill="#00f5ff" filter="url(#neonGlow)"/>
+        <rect x="46" y="118" width="36" height="8" rx="4" fill="#39ff14"/>
+        <line x1="64" y1="70" x2="64" y2="50" stroke="#ffd000" stroke-width="3"/>
+        <circle cx="64" cy="46" r="6.5" fill="#ff2a9d"/>
+      </g>
+      <rect x="124" y="88" width="308" height="48" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="2.2"/>
+      ${leds}
+      ${svgFracBadge(165, 192, filledInit, totalSegs, '#00f5ff', 'Inicial')}
+      ${svgFracBadge(265, 192, 1 * m1, 4 * m1, '#ff2a9d', 'Corta')}
+      ${svgFracBadge(365, 192, showCut ? 7 : '?', 12, '#39ff14', 'Queda')}
+      <text x="230" y="246" text-anchor="middle" fill="#e4dbff" font-size="13.5" font-weight="800">${showCut ? '10/12 − 3/12 = 7/12 de metro de cinta LED' : (isTwelve ? 'Cinta subdividida en 12 segmentos LED' : 'Cinta inicial: 5/6 · Corte: 1/4')}</text>
+    </svg>`;
+  }
+
+  // 10. TABLAS DEL CARPINTERO: Tablas de madera 3D apiladas + regla de 2 pulgadas
+  const unitH = 88;
+  const yBase = 212;
+  const h1 = (5 / 8) * unitH, h2 = (6 / 8) * unitH, h3 = (4 / 8) * unitH;
+  const m0 = isEquivLive ? (mults[0] || 1) : 1;
+  const m1 = isEquivLive ? (mults[1] || 1) : (showEquiv ? 2 : 1);
+  const m2 = isEquivLive ? (mults[2] || 1) : (showEquiv ? 4 : 1);
+
+  const plank = (yTop, h, color, label) => `<g class="svg-pop">
+    <polygon points="122,${yTop} 288,${yTop} 310,${yTop - 11} 144,${yTop - 11}" fill="url(#woodTop)" opacity="0.9"/>
+    <rect x="122" y="${yTop}" width="166" height="${h}" fill="${color}" stroke="#451a03" stroke-width="1.6"/>
+    <polygon points="288,${yTop} 310,${yTop - 11} 310,${yTop + h - 11} 288,${yTop + h}" fill="#78350f"/>
+    <text x="205" y="${yTop + h / 2 + 4.5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">${label}</text>
+  </g>`;
+
+  let rulerTicks = '';
+  for (let i = 0; i <= 16; i++) {
+    const ty = yBase - (i / 8) * unitH;
+    const isWhole = i % 8 === 0;
+    rulerTicks += `<line x1="68" y1="${ty}" x2="${isWhole ? 98 : 84}" y2="${ty}" stroke="${isWhole ? '#00f5ff' : '#ffd000'}" stroke-width="${isWhole ? 2.5 : 1.3}"/>`;
+    if (isWhole) rulerTicks += `<text x="56" y="${ty + 4}" text-anchor="end" fill="#00f5ff" font-size="13" font-weight="900">${i / 8}"</text>`;
+  }
+
+  return `<svg viewBox="0 0 460 264" preserveAspectRatio="xMidYMid meet" aria-label="Tablas de madera 3D apiladas con regla">
+    ${svgDefs()}
+    <rect x="66" y="28" width="32" height="190" rx="5" fill="rgba(255,255,255,0.08)" stroke="#a78bfa" stroke-width="1.5"/>
+    ${rulerTicks}
+    ${plank(yBase - h1, h1, '#d97706', `${5 * m0}/${8 * m0}"`)}
+    ${plank(yBase - h1 - h2, h2, '#f59e0b', `${3 * m1}/${4 * m1}"`)}
+    ${plank(yBase - h1 - h2 - h3, h3, '#b45309', `${1 * m2}/${2 * m2}"`)}
+    ${svgFracBadge(390, 62, 1 * m2, 2 * m2, '#b45309', 'Tabla 3')}
+    ${svgFracBadge(390, 128, 3 * m1, 4 * m1, '#f59e0b', 'Tabla 2')}
+    ${svgFracBadge(390, 194, 5 * m0, 8 * m0, '#d97706', 'Tabla 1')}
+    <text x="230" y="250" text-anchor="middle" fill="#39ff14" font-size="13.5" font-weight="800">${showMerged ? 'Total: 15/8 = 1 7/8 pulgadas' : '3 tablas apiladas (escala en octavos)'}</text>
+  </svg>`;
+}
+
+/* =========================================================
+   ESTADO GLOBAL Y RENDERIZADO
+   ========================================================= */
+let exIdx = 0;
+let stepIdx = 0;
+let mults = [];
+let lessons = [];
+let solved = new Set();
+
+try {
+  solved = new Set(JSON.parse(localStorage.getItem('tuprofe20-neon-solved') || '[]'));
+} catch {}
+
+function resetMults() {
+  mults = exercises[exIdx].terms.map(() => 1);
+}
+
+function renderTopBar() {
+  $('stars').innerHTML = exercises.map((ex, i) =>
+    `<span class="star ${solved.has(i) ? 'on' : ''}" title="${ex.title}">${solved.has(i) ? '★' : '☆'}</span>`
+  ).join('');
+  $('score-pill').textContent = `${solved.size}/10 ⭐`;
+  const coverProg = $('cover-progress');
+  if (coverProg) {
+    coverProg.textContent = `10 retos interactivos · Progreso: ${solved.size}/10 ⭐`;
+  }
+}
+
+function renderCoverMath() {
+  const box = $('cover-math-preview');
+  if (!box) return;
+  box.innerHTML = `
+    <span class="cover-math-chip cyan">${tex(`${fracTex(1, 5)} + ${fracTex(3, 5)} = ${fracTex(4, 5)}`)}</span>
+    <span class="cover-math-chip pink">${tex(`${fracTex(1, 2)} + ${fracTex(1, 3)} = ${fracTex(5, 6)}`)}</span>
+  `;
+}
+
+function enterLab(blockIdx = null) {
+  sfx.match();
+  if (blockIdx !== null) goTo(blockIdx * 5);
+  $('cover-screen').classList.add('hidden');
+}
+
+function showCover() {
+  sfx.click();
+  renderTopBar();
+  $('cover-screen').classList.remove('hidden');
+}
+
+function renderNav() {
+  const block = Math.floor(exIdx / 5);
+  document.querySelectorAll('[data-block]').forEach(b =>
+    b.setAttribute('aria-pressed', String(Number(b.dataset.block) === block))
+  );
+  $('exercises').innerHTML = exercises.slice(block * 5, block * 5 + 5).map((ex, i) => {
+    const idx = block * 5 + i;
+    return `<button data-idx="${idx}" aria-current="${idx === exIdx}" type="button">
+      <span class="ex-num">${i + 1}</span>
+      <span>${ex.icon}</span>
+      <span class="ex-title">${ex.title}</span>
+      ${solved.has(idx) ? '<span class="ex-check">✓</span>' : ''}
+    </button>`;
+  }).join('');
+  renderTopBar();
+}
+
+function renderExplorer(ex, phase) {
+  const wrap = $('explorer-wrap');
+  if (phase !== 'equiv') { wrap.innerHTML = ''; return; }
+  const dens = ex.terms.map(([, d], i) => d * mults[i]);
+  const matched = dens.every(d => d === dens[0]);
+
+  wrap.innerHTML = `<div class="explorer-box">
+    <div class="explorer-head">
+      <strong>⚡ Explorador de Cortes (en vivo)</strong>
+      <span class="explorer-status ${matched ? 'ok' : ''}">${matched ? `¡Iguales! Denominador ${dens[0]}` : 'Amplifica hasta igualar denominadores'}</span>
+    </div>
+    ${ex.terms.map(([n, d, label], i) => {
+      const m = mults[i];
+      return `<div class="explorer-row">
+        <span>${label}: ${tex(fracTex(n * m, d * m))}</span>
+        <div class="cut-group">
+          ${[1, 2, 3, 4].map(k =>
+            `<button type="button" class="cut-btn ${m === k ? 'active' : ''}" data-t="${i}" data-m="${k}">×${k}</button>`
+          ).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function render() {
+  const ex = exercises[exIdx];
+  const lesson = lessons[exIdx];
+  const current = lesson.steps[stepIdx];
+  const isHet = exIdx >= 5;
+
+  renderNav();
+  $('problem-title').textContent = `${ex.icon} ${ex.title}`;
+  $('badge-method').textContent = isHet ? 'Bloque 2 · Fracciones Equivalentes' : 'Bloque 1 · Homogéneas';
+  $('badge-method').className = `badge-method ${isHet ? 'equiv' : ''}`;
+  $('problem-text').innerHTML = ex.stmt.replace(/\{(\d)\}/g, (_, i) => fracPill(ex.terms[i][0], ex.terms[i][1]));
+  $('step-counter').textContent = `Paso ${stepIdx + 1} de ${lesson.steps.length}`;
+  $('visual-tag').textContent = ex.visualTag;
+
+  $('steps').innerHTML = lesson.steps.slice(0, stepIdx + 1).map((st, i) => `
+    <article class="step-card ${i === stepIdx ? 'current ' : ''}${i === lesson.steps.length - 1 ? 'final' : ''}">
+      <div class="step-num">${i + 1}</div>
+      <div class="step-body">
+        <strong>${st.title}</strong>
+        <p>${st.desc}</p>
+        <div class="math-box">${st.math}</div>
+      </div>
+    </article>
+  `).join('');
+
+  const stepsBox = $('steps');
+  stepsBox.scrollTop = stepsBox.scrollHeight;
+
+  renderExplorer(ex, current.phase);
+  $('visual-stage').innerHTML = renderVisualSVG(ex, current.phase, mults);
+
+  $('legend').innerHTML = [
+    ...ex.terms.map(t => `<span class="legend-item"><span class="dot" style="background:${t[3]}"></span>${t[2]}</span>`),
+    `<span class="legend-item"><span class="dot" style="background:${ex.leftColor}"></span>${ex.leftLabel}</span>`
+  ].join('');
+
+  $('tip-bar').textContent = '💡 ' + current.note;
+  $('prev-btn').disabled = stepIdx === 0;
+  $('next-btn').textContent = stepIdx < lesson.steps.length - 1
+    ? 'Siguiente paso →'
+    : (exIdx === 4 ? 'Ir a Heterogéneas →' : (exIdx === 9 ? 'Volver al Bloque 1 ↺' : 'Siguiente ejercicio →'));
+}
+
+/* =========================================================
+   EVENTOS DE INTERACCIÓN Y SONIDO
+   ========================================================= */
+function goTo(i) {
+  exIdx = i;
+  stepIdx = 0;
+  resetMults();
+  $('answer-input').value = '';
+  $('feedback').textContent = '';
+  $('feedback').className = 'feedback';
+  render();
+}
+
+document.querySelector('.blocks').addEventListener('click', e => {
+  const b = e.target.closest('[data-block]');
+  if (!b) return;
+  sfx.click();
+  goTo(Number(b.dataset.block) * 5);
+});
+
+$('exercises').addEventListener('click', e => {
+  const b = e.target.closest('[data-idx]');
+  if (!b) return;
+  sfx.click();
+  goTo(Number(b.dataset.idx));
+});
+
+$('prev-btn').onclick = () => {
+  if (stepIdx > 0) { sfx.prev(); stepIdx--; render(); }
+};
+
+$('next-btn').onclick = () => {
+  if (stepIdx < lessons[exIdx].steps.length - 1) {
+    sfx.step();
+    stepIdx++;
+    if (lessons[exIdx].steps[stepIdx].phase === 'equiv') resetMults();
+    render();
+  } else {
+    sfx.click();
+    goTo((exIdx + 1) % exercises.length);
+  }
+};
+
+$('reset-btn').onclick = () => { sfx.reset(); goTo(exIdx); };
+
+$('hint-btn').onclick = () => {
+  sfx.hint();
+  const fb = $('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '💡 Pista: ' + exercises[exIdx].hint;
+};
+
+$('explorer-wrap').addEventListener('click', e => {
+  const b = e.target.closest('.cut-btn');
+  if (!b) return;
+  mults[Number(b.dataset.t)] = Number(b.dataset.m);
+  const ex = exercises[exIdx];
+  const dens = ex.terms.map(([, d], i) => d * mults[i]);
+  if (dens.every(d => d === dens[0])) sfx.match();
+  else sfx.laser();
+  renderExplorer(ex, 'equiv');
+  $('visual-stage').innerHTML = renderVisualSVG(ex, 'equiv', mults);
+});
+
+$('visual-stage').addEventListener('click', () => {
+  sfx.pop();
+  const stage = $('visual-stage');
+  stage.classList.add('pulse');
+  setTimeout(() => stage.classList.remove('pulse'), 180);
+});
+
+$('sound-btn').onclick = () => {
+  soundOn = !soundOn;
+  $('sound-btn').setAttribute('aria-pressed', String(soundOn));
+  $('sound-btn').textContent = soundOn ? '🔊 Sonido ON' : '🔇 Silencio';
+  if (soundOn) sfx.click();
+};
+
+$('home-btn').onclick = () => showCover();
+$('enter-lab-btn').onclick = () => enterLab(null);
+document.querySelectorAll('[data-enter-block]').forEach(btn => {
+  btn.addEventListener('click', () => enterLab(Number(btn.dataset.enterBlock)));
+});
+
+$('fs-btn').onclick = async () => {
+  sfx.click();
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {}
+};
+
+document.addEventListener('fullscreenchange', () => {
+  $('fs-btn').textContent = document.fullscreenElement ? '⛶ Salir' : '⛶ Pantalla completa';
+});
+
+document.addEventListener('mouseover', e => {
+  if (e.target.closest('button:not(:disabled)')) sfx.hover();
+});
+
+$('answer-input').addEventListener('input', () => sfx.type());
+
+document.addEventListener('keydown', e => {
+  if (!$('cover-screen').classList.contains('hidden')) return;
+  if (e.target instanceof HTMLInputElement || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); $('next-btn').click(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); $('prev-btn').click(); }
+});
+
+/* Validación inteligente de respuestas */
+$('answer-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const raw = $('answer-input').value.trim();
+  const m = raw.match(/^(?:(\d{1,4})\s+)?(\d{1,4})\s*\/\s*(\d{1,4})$/);
+  const fb = $('feedback');
+  const { result, targetDen, simN, simD, g } = lessons[exIdx];
+
+  if (!m || Number(m[3]) === 0) {
+    sfx.wrong();
+    fb.className = 'feedback warn';
+    fb.textContent = 'Escribe una fracción válida, por ejemplo: 3/4 o 1 7/8.';
+    return;
+  }
+
+  const whole = Number(m[1] || 0);
+  const n = Number(m[2]);
+  const d = Number(m[3]);
+  const userNum = whole * d + n;
+
+  if (userNum * targetDen !== result * d) {
+    sfx.wrong();
+    fb.className = 'feedback warn';
+    fb.textContent = 'Aún no coincide. Revisa los pasos o pulsa 💡 Pista.';
+    return;
+  }
+
+  // ¡Correcto!
+  sfx.win();
+  launchConfetti();
+  solved.add(exIdx);
+  try { localStorage.setItem('tuprofe20-neon-solved', JSON.stringify([...solved])); } catch {}
+  renderNav();
+
+  fb.className = 'feedback ok';
+  if (result > targetDen && whole === 0) {
+    const w = Math.floor(result / targetDen), rem = result % targetDen;
+    fb.innerHTML = `¡Excelente! ${tex(fracTex(n, d))} es correcta y equivale al número mixto ${tex(`${w}${fracTex(rem, targetDen)}`)}.`;
+  } else if (result <= targetDen && g > 1 && d !== simD) {
+    fb.innerHTML = `¡Correcto! ${tex(fracTex(n, d))} es equivalente a la forma simplificada ${tex(fracTex(simN, simD))}.`;
+  } else {
+    fb.innerHTML = `¡Brillante! Respuesta correcta: ${tex(result > targetDen ? `${Math.floor(result / targetDen)}${fracTex(result % targetDen, targetDen)}` : fracTex(simN, simD))} ⭐`;
+  }
+});
+
+/* Inicialización segura al cargar ventana y KaTeX */
+window.addEventListener('load', () => {
+  requestAnimationFrame(animateBg);
+  lessons = exercises.map(buildLesson);
+  resetMults();
+  renderCoverMath();
+  render();
+});
+</script>
+</body>
+</html>
